@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { authErrorMessage } from "@/lib/api";
-import { EMAIL_RE, Field, FormError, SubmitButton } from "@/components/auth";
+import { EMAIL_RE, Field, FormError, PasswordInput, SubmitButton } from "@/components/auth";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -52,7 +52,7 @@ export default function AdminLoginPage() {
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <FormError message={error} />
           <Field label="Email"><input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-          <Field label="Password"><input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+          <Field label="Password"><PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
           <SubmitButton busy={busy}>Sign in</SubmitButton>
         </form>
       </div>

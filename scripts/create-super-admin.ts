@@ -9,7 +9,7 @@ const email = (process.env.SUPERADMIN_EMAIL || "md@kgs-associates.com").trim().t
 const password = process.env.SUPERADMIN_PASSWORD;
 const raw = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
 if (!raw) throw new Error("FIREBASE_SERVICE_ACCOUNT_KEY is not set");
-if (!password || password.length < 6) throw new Error("Set SUPERADMIN_PASSWORD (at least 6 characters; it is temporary and must be changed at first login)");
+if (!password || password.length < 6) throw new Error("Set SUPERADMIN_PASSWORD (at least 6 characters; temporary, must be changed at first login)");
 
 const text = raw.trim().replace(/^"|"$/g, "");
 const account = JSON.parse(text.startsWith("{") ? text : Buffer.from(text, "base64").toString("utf8"));

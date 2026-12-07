@@ -88,6 +88,34 @@ export function GoogleButton({ onDone, onError }: { onDone: () => void; onError:
   );
 }
 
+/** Password field with a show / hide toggle. */
+export function PasswordInput({ value, onChange, autoComplete, invalid }: { value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void; autoComplete: string; invalid?: boolean }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <input type={show ? "text" : "password"} autoComplete={autoComplete} value={value} onChange={onChange} aria-invalid={invalid} className="!pr-11" />
+      <button
+        type="button"
+        onClick={() => setShow((v) => !v)}
+        aria-label={show ? "Hide password" : "Show password"}
+        aria-pressed={show}
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-[0.625rem] text-neutral-600 transition-colors hover:text-navy-950"
+      >
+        {show ? (
+          <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.1A9.7 9.7 0 0112 5c4.5 0 8.3 2.9 9.5 7a9.8 9.8 0 01-2.7 4.2M6.2 6.2A9.8 9.8 0 002.5 12c1.2 4.1 5 7 9.5 7 1.6 0 3.1-.4 4.4-1" />
+          </svg>
+        ) : (
+          <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M2.5 12C3.7 7.9 7.5 5 12 5s8.3 2.9 9.5 7c-1.2 4.1-5 7-9.5 7s-8.3-2.9-9.5-7z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        )}
+      </button>
+    </div>
+  );
+}
+
 export function Divider() {
   return (
     <div className="my-5 flex items-center gap-3 text-xs text-neutral-600" aria-hidden>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { authErrorMessage, safeNext } from "@/lib/api";
-import { AuthCard, Divider, EMAIL_RE, Field, FormError, GoogleButton, SubmitButton } from "@/components/auth";
+import { AuthCard, Divider, EMAIL_RE, Field, FormError, GoogleButton, PasswordInput, SubmitButton } from "@/components/auth";
 
 function LoginForm() {
   const router = useRouter();
@@ -61,7 +61,7 @@ function LoginForm() {
           <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!errors.email} />
         </Field>
         <Field label="Password" error={errors.password}>
-          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!errors.password} />
+          <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} invalid={!!errors.password} />
         </Field>
         <div className="text-right">
           <Link href="/forgot-password" className="text-[13px] font-medium text-neutral-600 hover:text-navy-950">

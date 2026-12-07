@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { validatePassword } from "@/lib/password";
-import { Field, FormError, SubmitButton } from "@/components/auth";
+import { Field, FormError, PasswordInput, SubmitButton } from "@/components/auth";
 import { Card, PageHeader } from "@/components/admin/ui";
 
 export default function ChangePasswordPage() {
@@ -41,8 +41,8 @@ export default function ChangePasswordPage() {
       <Card className="p-5">
         <form onSubmit={onSubmit} noValidate className="space-y-4">
           <FormError message={error} />
-          <Field label="New password" hint="At least 10 characters with upper-case, lower-case and a number."><input type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
-          <Field label="Confirm new password"><input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} /></Field>
+          <Field label="New password" hint="At least 6 characters."><PasswordInput autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
+          <Field label="Confirm new password"><PasswordInput autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} /></Field>
           <SubmitButton busy={busy}>Update password</SubmitButton>
         </form>
       </Card>

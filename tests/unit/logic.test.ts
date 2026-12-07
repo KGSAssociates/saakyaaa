@@ -34,11 +34,10 @@ test("planPayment: failure releases the reservation exactly once", () => {
   assert.equal(planPayment({ ...base, next: "failed", inventoryState: "released" }).action, "none");
 });
 
-test("password policy", () => {
-  assert.ok(validatePassword("short1A"));
-  assert.ok(validatePassword("alllowercase123"));
-  assert.ok(validatePassword("NOLOWERCASE123"));
-  assert.equal(validatePassword("Str0ngEnough!"), null);
+test("password policy: at least 6 characters", () => {
+  assert.ok(validatePassword("12345"));
+  assert.equal(validatePassword("abcdef"), null);
+  assert.ok(validatePassword("x".repeat(129)));
 });
 
 test("order email escapes customer-controlled text", () => {

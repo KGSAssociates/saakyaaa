@@ -136,10 +136,10 @@ test("forced password change: admin APIs are blocked until the password is chang
   const blocked = await adminStats.GET(req("/api/admin/stats", { token: admin.token }));
   assert.equal(blocked.status, 403);
   assert.equal((await blocked.json()).code, "PASSWORD_CHANGE_REQUIRED");
-  assert.equal((await changePw.POST(req("/api/admin/change-password", { token: admin.token, json: { password: "short" } }))).status, 400);
-  assert.equal((await changePw.POST(req("/api/admin/change-password", { token: admin.token, json: { password: "alllowercase123" } }))).status, 400);
+  assert.equal((await changePw.POST(req("/api/admin/change-password", { token: admin.token, json: { password: "short" } }))).status, 400); // under 6 characters
+  assert.equal((await changePw.POST(req("/api/admin/change-password", { token: admin.token, json: { password: "x".repeat(129) } }))).status, 400);
   await new Promise((r) => setTimeout(r, 1100)); // token revocation has one-second granularity
-  assert.equal((await changePw.POST(req("/api/admin/change-password", { token: admin.token, json: { password: "Str0ngPassword!" } }))).status, 200);
+  assert.equal((await changePw.POST(req("/api/admin/change-password", { token: admin.token, json: { password: "abcdef" } }))).status, 200);
   await new Promise((r) => setTimeout(r, 1100));
   assert.equal((await db().collection("users").doc(admin.uid).get()).data()!.mustChangePassword, false);
   // the old session was revoked server-side

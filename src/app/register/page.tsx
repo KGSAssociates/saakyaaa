@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { authErrorMessage, safeNext } from "@/lib/api";
-import { AuthCard, Divider, EMAIL_RE, Field, FormError, GoogleButton, SubmitButton } from "@/components/auth";
+import { AuthCard, Divider, EMAIL_RE, Field, FormError, GoogleButton, PasswordInput, SubmitButton } from "@/components/auth";
 
 function RegisterForm() {
   const router = useRouter();
@@ -67,10 +67,10 @@ function RegisterForm() {
           <input type="email" autoComplete="email" value={f.email} onChange={set("email")} aria-invalid={!!errors.email} />
         </Field>
         <Field label="Password" error={errors.password} hint="At least 8 characters, with a letter and a number.">
-          <input type="password" autoComplete="new-password" value={f.password} onChange={set("password")} aria-invalid={!!errors.password} />
+          <PasswordInput autoComplete="new-password" value={f.password} onChange={set("password")} invalid={!!errors.password} />
         </Field>
         <Field label="Confirm password" error={errors.confirm}>
-          <input type="password" autoComplete="new-password" value={f.confirm} onChange={set("confirm")} aria-invalid={!!errors.confirm} />
+          <PasswordInput autoComplete="new-password" value={f.confirm} onChange={set("confirm")} invalid={!!errors.confirm} />
         </Field>
         <SubmitButton busy={busy}>Create account</SubmitButton>
       </form>
