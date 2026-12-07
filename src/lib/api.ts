@@ -33,6 +33,8 @@ const FIREBASE_ERRORS: Record<string, string> = {
   "auth/user-disabled": "This account has been disabled.",
   "auth/popup-closed-by-user": "Sign-in was cancelled.",
   "auth/cancelled-popup-request": "Sign-in was cancelled.",
+  "auth/unauthorized-domain": "Google sign-in is not enabled for this website address yet. Please contact support.",
+  "auth/operation-not-allowed": "Google sign-in is not enabled yet. Please contact support.",
   "auth/popup-blocked": "Your browser blocked the sign-in window. Allow pop-ups and try again.",
   "auth/network-request-failed": "Network error. Check your connection and try again.",
   "auth/requires-recent-login": "Please sign in again to continue.",

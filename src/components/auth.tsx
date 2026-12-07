@@ -69,6 +69,7 @@ export function GoogleButton({ onDone, onError }: { onDone: () => void; onError:
         setBusy(true);
         try {
           await signInWithGoogle();
+          setBusy(false);
           onDone();
         } catch (e) {
           onError(authErrorMessage(e));

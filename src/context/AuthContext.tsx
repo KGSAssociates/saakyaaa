@@ -8,6 +8,7 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   type User as FirebaseUser,
@@ -84,7 +85,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await updateProfile(cred.user, { displayName: name.trim() });
       },
       signInWithGoogle: async () => {
-        await signInWithPopup(firebaseAuth(), new GoogleAuthProvider());
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        try {
+          await signInWithPopup(firebaseAuth(), provider);
+        } catch (e) {
+          const code = (e as { code?: string }).code;
+          // Popup blocked by the browser: fall back to a full-page redirect (completed by onAuthStateChanged).
+          if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+            await signInWithRedirect(firebaseAuth(), provider);
+            return;
+          }
+          throw e;
+        }
+        // Create/load the profile now so a failure is reported here instead of leaving the page silent.
+        await loadProfile();
       },
       resetPassword: async (email) => {
         await sendPasswordResetEmail(firebaseAuth(), email.trim());
@@ -97,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile(await api<Profile>("/api/me"));
       },
     }),
-    [firebaseUser, profile, loading],
+    [firebaseUser, profile, loading, loadProfile],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
