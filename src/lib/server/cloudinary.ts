@@ -1,5 +1,4 @@
 import "server-only";
-import { v2 as cloudinary } from "cloudinary";
 import { IMAGE_FOLDER, PUBLIC_ID_RE } from "@/lib/images";
 
 export type ImageStore = {
@@ -14,11 +13,33 @@ export function __setImageStoreForTests(s: ImageStore | null) {
   override = s;
 }
 
+/**
+ * The Cloudinary SDK throws while being imported if CLOUDINARY_URL is malformed, which would break the whole build.
+ * Repair the common mistake (value pasted with a "CLOUDINARY_URL=" prefix) or drop an unusable value, so the
+ * discrete CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET variables (preferred) keep working.
+ */
+function sanitizeCloudinaryUrl() {
+  const raw = process.env.CLOUDINARY_URL;
+  if (!raw) return;
+  const fixed = raw.trim().replace(/^["']|["']$/g, "").replace(/^CLOUDINARY_URL=/, "");
+  if (/^cloudinary:\/\/[^:]+:[^@]+@[^/]+$/.test(fixed) && !fixed.includes("*")) process.env.CLOUDINARY_URL = fixed;
+  else delete process.env.CLOUDINARY_URL;
+}
+
+// Loaded lazily (never at import / build time) after the environment has been sanitised.
+async function sdk() {
+  sanitizeCloudinaryUrl();
+  const { v2 } = await import("cloudinary");
+  return v2;
+}
+
 export function cloudinaryConfigured(): boolean {
+  sanitizeCloudinaryUrl();
   return Boolean(override || process.env.CLOUDINARY_URL || (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET));
 }
 
-function configure() {
+async function configure() {
+  const cloudinary = await sdk();
   if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
     cloudinary.config({
       cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -31,12 +52,13 @@ function configure() {
   } else {
     throw new Error("Cloudinary is not configured (CLOUDINARY_CLOUD_NAME / CLOUDINARY_API_KEY / CLOUDINARY_API_SECRET)");
   }
+  return cloudinary;
 }
 
 export const imageStore: ImageStore = {
   async upload(buf) {
     if (override) return override.upload(buf);
-    configure();
+    const cloudinary = await configure();
     return new Promise((resolve, reject) => {
       cloudinary.uploader
         .upload_stream(
@@ -49,7 +71,7 @@ export const imageStore: ImageStore = {
   async destroy(publicId) {
     if (!PUBLIC_ID_RE.test(publicId)) throw new Error("Refusing to delete an image outside the product folder");
     if (override) return override.destroy(publicId);
-    configure();
+    const cloudinary = await configure();
     await cloudinary.uploader.destroy(publicId, { resource_type: "image", invalidate: true });
   },
 };
