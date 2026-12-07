@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { PromotionalBanner } from "@/components/PromotionalBanner";
 import { ShopSection } from "@/components/Commerce";
 import { Container } from "@/components/ui";
 import { getStoreCatalog } from "@/lib/server/catalog";
@@ -15,56 +15,12 @@ const TRUST = [
 
 export default async function Home() {
   const catalog = await getStoreCatalog();
-  const count = catalog.reduce((n, c) => n + c.products.length, 0);
   return (
     <div className="bg-ivory">
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-40 -right-40 h-[520px] w-[520px] rounded-full bg-gold-500/10 blur-3xl" aria-hidden />
-        <Container className="relative grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-20">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold-500/30 bg-gold-500/10 px-3.5 py-1.5 text-[12px] font-semibold text-[#8a6a12]">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold-500" aria-hidden />
-              Order online · Wholesale welcome
-            </span>
-            <h1 className="font-display mt-5 text-[40px] leading-[1.05] font-semibold tracking-tight text-navy-950 sm:text-5xl lg:text-[58px]">
-              Everyday essentials,
-              <span className="block text-[#b8860b]">naturally better.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-neutral-600 md:text-[18px]">
-              Premium tissue &amp; hygiene, tropical dried fruits, Ceylon cinnamon and tea, coconut products and coco peat. Order online, or talk to us about wholesale supply.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="#products" className="inline-flex h-12 items-center justify-center rounded-xl bg-navy-950 px-7 text-[14px] font-semibold text-white shadow-lg shadow-navy-950/20 transition-all hover:-translate-y-0.5 hover:bg-navy-800">
-                Shop products
-              </Link>
-              <Link href="/contact" className="inline-flex h-12 items-center justify-center rounded-xl border border-navy-950/15 bg-white px-7 text-[14px] font-semibold text-navy-950 transition-all hover:-translate-y-0.5 hover:border-navy-950/30">
-                Wholesale inquiries
-              </Link>
-            </div>
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-6 border-t border-black/[0.07] pt-6">
-              {[[String(count), "Products"], [String(catalog.length), "Categories"], ["USD", "Secure pricing"]].map(([v, l]) => (
-                <div key={l}>
-                  <dt className="text-[12px] text-neutral-600">{l}</dt>
-                  <dd className="font-display text-2xl font-semibold text-navy-950">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="relative">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] shadow-[0_30px_60px_-24px_rgba(7,26,47,0.45)] ring-1 ring-black/5 lg:aspect-[5/4]">
-              <Image src="/Tropical Eco Still Life at Sunrise.png" alt="Tia products styled with tropical ingredients" fill priority sizes="(max-width: 1024px) 100vw, 600px" quality={90} className="object-cover" />
-            </div>
-            <div className="absolute -bottom-5 left-4 hidden items-center gap-3 rounded-2xl bg-white p-3.5 pr-5 shadow-xl ring-1 ring-black/5 sm:flex md:left-8">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
-              </span>
-              <div className="leading-tight">
-                <p className="text-[13px] font-semibold text-navy-950">Secure payments</p>
-                <p className="text-[12px] text-neutral-600">Powered by Stripe</p>
-              </div>
-            </div>
-          </div>
+      {/* Original promotional banner */}
+      <section className="pt-4 pb-2 md:pt-6 md:pb-3" aria-label="Featured promotion">
+        <Container>
+          <PromotionalBanner />
         </Container>
       </section>
 
