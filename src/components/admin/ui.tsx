@@ -45,8 +45,8 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
     };
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-navy-950/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl outline-none sm:rounded-2xl ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}>
+    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-navy-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`flex max-h-[92vh] w-full flex-col rounded-t-3xl bg-white shadow-2xl outline-none sm:rounded-3xl ${wide ? "sm:max-w-2xl" : "sm:max-w-md"}`}>
         <div className="flex items-center justify-between border-b border-border-subtle px-5 py-4">
           <h2 className="font-display text-base font-semibold text-navy-950">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100">✕</button>
@@ -109,10 +109,10 @@ export function useAdminData<T>(url: string | null) {
 /* ---------- Layout bits ---------- */
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-display text-xl font-semibold tracking-tight text-navy-950 md:text-2xl">{title}</h1>
-        {subtitle ? <p className="mt-0.5 text-sm text-neutral-600">{subtitle}</p> : null}
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-navy-950 md:text-[28px]">{title}</h1>
+        {subtitle ? <p className="mt-1 text-sm text-neutral-600">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
@@ -120,24 +120,40 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-border-subtle bg-white ${className}`}>{children}</section>;
+  return <section className={`rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-12px_rgba(16,24,40,0.08)] ${className}`}>{children}</section>;
 }
 
-export function StatCard({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "warn" | "bad" }) {
+const TONE_STYLES = {
+  default: { chip: "bg-navy-950/[0.06] text-navy-950", value: "text-navy-950" },
+  gold: { chip: "bg-gold-500/15 text-[#9a7414]", value: "text-navy-950" },
+  good: { chip: "bg-emerald-50 text-emerald-700", value: "text-navy-950" },
+  warn: { chip: "bg-amber-50 text-amber-700", value: "text-amber-700" },
+  bad: { chip: "bg-red-50 text-red-700", value: "text-red-700" },
+} as const;
+
+export function StatCard({ label, value, hint, tone, icon }: { label: string; value: string; hint?: string; tone?: "warn" | "bad" | "gold" | "good"; icon?: string }) {
+  const t = TONE_STYLES[tone ?? "default"];
   return (
-    <Card className="p-4">
-      <p className="text-[11px] font-semibold tracking-[0.1em] text-neutral-600 uppercase">{label}</p>
-      <p className={`font-display mt-1.5 text-2xl font-semibold tabular-nums ${tone === "bad" ? "text-red-700" : tone === "warn" ? "text-amber-700" : "text-navy-950"}`}>{value}</p>
-      {hint ? <p className="mt-0.5 text-xs text-neutral-600">{hint}</p> : null}
+    <Card className="p-5 transition-shadow hover:shadow-[0_1px_2px_rgba(16,24,40,0.05),0_12px_28px_-12px_rgba(16,24,40,0.14)]">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[12px] font-medium text-neutral-600">{label}</p>
+        {icon ? (
+          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${t.chip}`}>
+            <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d={icon} /></svg>
+          </span>
+        ) : null}
+      </div>
+      <p className={`font-display mt-3 text-[28px] leading-none font-semibold tracking-tight tabular-nums ${t.value}`}>{value}</p>
+      {hint ? <p className="mt-2 text-xs text-neutral-600">{hint}</p> : null}
     </Card>
   );
 }
 
 export function PrimaryButton({ children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button {...p} className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-navy-950 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-800 disabled:opacity-60 ${p.className || ""}`}>{children}</button>;
+  return <button {...p} className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-navy-950 px-4 text-[13px] font-semibold text-white shadow-sm transition-all hover:bg-navy-800 hover:shadow-md active:scale-[0.98] disabled:opacity-60 ${p.className || ""}`}>{children}</button>;
 }
 export function GhostButton({ children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button {...p} className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-border-subtle bg-white px-3.5 text-[13px] font-semibold text-navy-950 transition-colors hover:bg-neutral-50 disabled:opacity-60 ${p.className || ""}`}>{children}</button>;
+  return <button {...p} className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-black/10 bg-white px-3.5 text-[13px] font-semibold text-navy-950 transition-all hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-60 ${p.className || ""}`}>{children}</button>;
 }
 
 export function TableSkeleton({ rows = 6 }: { rows?: number }) {
@@ -150,7 +166,8 @@ export function TableSkeleton({ rows = 6 }: { rows?: number }) {
 
 export function EmptyState({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="px-6 py-14 text-center">
+    <div className="px-6 py-16 text-center">
+      <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-600"><svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden><path strokeLinecap="round" strokeLinejoin="round" d="M20 13V7a2 2 0 00-2-2H6a2 2 0 00-2 2v6m16 0v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4m16 0h-4l-2 3h-4l-2-3H4" /></svg></span>
       <p className="font-display text-base font-semibold text-navy-950">{title}</p>
       {text ? <p className="mx-auto mt-1 max-w-sm text-sm text-neutral-600">{text}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}
@@ -177,7 +194,7 @@ export function Pagination({ page, pages, total, pageSize, onPage }: { page: num
 export function SortHeader({ label, field, sort, dir, onSort, className = "" }: { label: string; field: string; sort: string; dir: string; onSort: (f: string) => void; className?: string }) {
   const active = sort === field;
   return (
-    <th scope="col" aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"} className={`px-4 py-2.5 text-left text-[11px] font-semibold tracking-[0.08em] text-neutral-600 uppercase ${className}`}>
+    <th scope="col" aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"} className={`px-5 py-3 text-left text-[11px] font-semibold tracking-[0.08em] text-neutral-600 uppercase ${className}`}>
       <button onClick={() => onSort(field)} className="inline-flex items-center gap-1 uppercase hover:text-navy-950">
         {label}
         <span aria-hidden className={active ? "text-navy-950" : "text-neutral-200"}>{active && dir === "asc" ? "▲" : "▼"}</span>
@@ -186,9 +203,9 @@ export function SortHeader({ label, field, sort, dir, onSort, className = "" }: 
   );
 }
 export const Th = ({ children, className = "" }: { children?: ReactNode; className?: string }) => (
-  <th scope="col" className={`px-4 py-2.5 text-left text-[11px] font-semibold tracking-[0.08em] text-neutral-600 uppercase ${className}`}>{children}</th>
+  <th scope="col" className={`px-5 py-3 text-left text-[11px] font-semibold tracking-[0.08em] text-neutral-600 uppercase ${className}`}>{children}</th>
 );
-export const Td = ({ children, className = "" }: { children?: ReactNode; className?: string }) => <td className={`px-4 py-3 text-sm ${className}`}>{children}</td>;
+export const Td = ({ children, className = "" }: { children?: ReactNode; className?: string }) => <td className={`px-5 py-3.5 text-sm ${className}`}>{children}</td>;
 
 export function useDebounced<T>(value: T, ms = 300) {
   const [v, setV] = useState(value);
