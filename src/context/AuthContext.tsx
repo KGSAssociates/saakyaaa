@@ -55,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!isFirebaseConfigured()) return;
     return onAuthStateChanged(firebaseAuth(), async (user) => {
       setFirebaseUser(user);
+      if (user) setLoading(true);
       if (!user) {
         setProfile(null);
         setLoading(false);

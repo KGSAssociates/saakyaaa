@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { site } from "@/lib/products";
 import { QuoteCTA } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
@@ -43,18 +43,72 @@ function CartLink({ onClick }: { onClick?: () => void }) {
   );
 }
 
-function AccountLink({ onClick }: { onClick?: () => void }) {
-  const { profile, firebaseUser, loading } = useAuth();
-  if (loading) return <span className="hidden h-8 w-14 md:inline-block" aria-hidden />;
-  const signedIn = Boolean(firebaseUser && profile);
+function useIdentity() {
+  const { profile, firebaseUser, loading, logout } = useAuth();
+  const signedIn = Boolean(firebaseUser);
+  const full = (profile?.name || firebaseUser?.displayName || firebaseUser?.email?.split("@")[0] || "").trim();
+  const first = full.split(/\s+/)[0] || "Account";
+  const href = profile?.role === "superadmin" ? "/admin" : "/account";
+  return { signedIn, loading, full, first, href, email: profile?.email || firebaseUser?.email || "", isAdmin: profile?.role === "superadmin", logout };
+}
+
+function AccountLink() {
+  const id = useIdentity();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
+  }, [open]);
+
+  if (id.loading) return <span className="inline-block h-8 w-16" aria-hidden />;
+  if (!id.signedIn) {
+    return (
+      <Link href="/login" className="inline-flex h-8 items-center rounded-md px-2.5 text-[13px] font-medium text-navy-950 transition-colors hover:bg-neutral-100">
+        Sign in
+      </Link>
+    );
+  }
+  const item = "block w-full px-3 py-2 text-left text-[13px] text-navy-950 hover:bg-neutral-100";
   return (
-    <Link
-      href={signedIn ? (profile?.role === "superadmin" ? "/admin" : "/account") : "/login"}
-      onClick={onClick}
-      className="hidden h-8 items-center rounded-md px-2.5 text-[13px] font-medium text-navy-950 transition-colors hover:bg-neutral-100 md:inline-flex"
-    >
-      {signedIn ? "Account" : "Sign in"}
-    </Link>
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={`Account menu for ${id.full || id.email}`}
+        className="inline-flex h-8 items-center gap-1.5 rounded-md px-1.5 text-[13px] font-medium text-navy-950 transition-colors hover:bg-neutral-100"
+      >
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-navy-950 text-[11px] font-semibold uppercase text-gold-500" aria-hidden>
+          {id.first.charAt(0)}
+        </span>
+        <span className="hidden max-w-[7rem] truncate sm:inline">Hi, {id.first}</span>
+      </button>
+      {open ? (
+        <div role="menu" className="absolute right-0 mt-1 w-56 overflow-hidden rounded-lg border border-border-subtle bg-white shadow-lg">
+          <div className="border-b border-border-subtle px-3 py-2">
+            <p className="truncate text-[13px] font-semibold text-navy-950">{id.full || "Signed in"}</p>
+            <p className="truncate text-[11px] text-neutral-600">{id.email}</p>
+          </div>
+          <Link role="menuitem" href={id.href} onClick={() => setOpen(false)} className={item}>{id.isAdmin ? "Admin dashboard" : "My account & orders"}</Link>
+          <button
+            role="menuitem"
+            type="button"
+            className={item}
+            onClick={async () => { setOpen(false); await id.logout(); router.push("/"); }}
+          >
+            Sign out
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -192,15 +246,15 @@ function Navbar() {
 }
 
 function MobileAccountLink({ onClick }: { onClick: () => void }) {
-  const { profile, firebaseUser } = useAuth();
-  const signedIn = Boolean(firebaseUser && profile);
+  const id = useIdentity();
+  if (id.loading) return null;
   return (
     <Link
-      href={signedIn ? (profile?.role === "superadmin" ? "/admin" : "/account") : "/login"}
+      href={id.signedIn ? id.href : "/login"}
       onClick={onClick}
       className="px-1 py-2 text-sm font-medium text-charcoal/90 transition-colors hover:text-navy-950"
     >
-      {signedIn ? "Account" : "Sign in"}
+      {id.signedIn ? `My account (${id.first})` : "Sign in"}
     </Link>
   );
 }
