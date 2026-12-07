@@ -9,7 +9,7 @@ import { AuthCard, Divider, EMAIL_RE, Field, FormError, GoogleButton, PasswordIn
 
 function LoginForm() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"), "/account");
+  const next = safeNext(useSearchParams().get("next"), "/");
   const { signIn, profile, firebaseUser, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,7 +39,7 @@ function LoginForm() {
     }
   };
 
-  const qs = next !== "/account" ? `?next=${encodeURIComponent(next)}` : "";
+  const qs = next !== "/" ? `?next=${encodeURIComponent(next)}` : "";
   return (
     <AuthCard
       title="Sign in"

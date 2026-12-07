@@ -9,7 +9,7 @@ import { AuthCard, Divider, EMAIL_RE, Field, FormError, GoogleButton, PasswordIn
 
 function RegisterForm() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"), "/account");
+  const next = safeNext(useSearchParams().get("next"), "/");
   const { register, profile, firebaseUser, loading } = useAuth();
   const [f, setF] = useState({ name: "", email: "", password: "", confirm: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -42,7 +42,7 @@ function RegisterForm() {
     }
   };
 
-  const qs = next !== "/account" ? `?next=${encodeURIComponent(next)}` : "";
+  const qs = next !== "/" ? `?next=${encodeURIComponent(next)}` : "";
   return (
     <AuthCard
       title="Create your account"

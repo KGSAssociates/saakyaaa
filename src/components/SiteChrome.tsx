@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/lib/products";
-import { QuoteCTA } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 
@@ -13,12 +12,12 @@ export function ChromeShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   if (pathname.startsWith("/admin")) return <>{children}</>;
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <AnnouncementBar />
       <Navbar />
-      <main>{children}</main>
+      <main className="flex-1">{children}</main>
       <Footer />
-    </>
+    </div>
   );
 }
 
@@ -193,10 +192,6 @@ function Navbar() {
         <div className="flex items-center gap-1.5">
           <AccountLink />
           <CartLink onClick={() => setOpen(false)} />
-          <QuoteCTA
-            variant="navy"
-            className="group hidden !h-8 !px-3 !text-[12px] md:inline-flex"
-          />
 
           <button
             type="button"
@@ -233,11 +228,6 @@ function Navbar() {
               </Link>
             ))}
             <MobileAccountLink onClick={() => setOpen(false)} />
-            <QuoteCTA
-              className="group mt-1 mb-1 w-full justify-center"
-              onClick={() => setOpen(false)}
-              variant="navy"
-            />
           </nav>
         </div>
       ) : null}
@@ -314,7 +304,6 @@ export function Footer() {
               >
                 {site.phone}
               </a>
-              <QuoteCTA className="group mt-3" variant="gold" />
             </div>
           </div>
         </div>
