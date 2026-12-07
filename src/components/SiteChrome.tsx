@@ -28,13 +28,13 @@ function CartLink({ onClick }: { onClick?: () => void }) {
       href="/cart"
       onClick={onClick}
       aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
-      className="relative inline-flex h-8 w-8 items-center justify-center rounded-md text-navy-950 transition-colors hover:bg-neutral-100"
+      className="relative inline-flex h-11 w-11 items-center justify-center rounded-lg text-navy-950 transition-colors hover:bg-neutral-100"
     >
-      <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden>
+      <svg className="h-[26px] w-[26px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden>
         <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h2l2.2 10.2a1 1 0 001 .8h8.6a1 1 0 001-.76L19.5 8H6.1M9 19.5a.5.5 0 100 1 .5.5 0 000-1zm8 0a.5.5 0 100 1 .5.5 0 000-1z" />
       </svg>
       {count > 0 ? (
-        <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-500 px-1 text-[10px] font-bold leading-none text-navy-950">
+        <span className="absolute top-0 right-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1 text-[11px] font-bold leading-none text-navy-950">
           {count > 99 ? "99+" : count}
         </span>
       ) : null}
@@ -66,10 +66,10 @@ function AccountLink() {
     return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", esc); };
   }, [open]);
 
-  if (id.loading) return <span className="inline-block h-8 w-16" aria-hidden />;
+  if (id.loading) return <span className="inline-block h-11 w-20" aria-hidden />;
   if (!id.signedIn) {
     return (
-      <Link href="/login" className="inline-flex h-8 items-center rounded-md px-2.5 text-[13px] font-medium text-navy-950 transition-colors hover:bg-neutral-100">
+      <Link href="/login" className="inline-flex h-11 items-center rounded-lg px-3.5 text-[15px] font-medium text-navy-950 transition-colors hover:bg-neutral-100">
         Sign in
       </Link>
     );
@@ -83,9 +83,9 @@ function AccountLink() {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Account menu for ${id.full || id.email}`}
-        className="inline-flex h-8 items-center gap-1.5 rounded-md px-1.5 text-[13px] font-medium text-navy-950 transition-colors hover:bg-neutral-100"
+        className="inline-flex h-11 items-center gap-2.5 rounded-lg px-2 text-[15px] font-medium text-navy-950 transition-colors hover:bg-neutral-100"
       >
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-navy-950 text-[11px] font-semibold uppercase text-gold-500" aria-hidden>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-950 text-[13px] font-semibold uppercase text-gold-500" aria-hidden>
           {id.first.charAt(0)}
         </span>
         <span className="hidden max-w-[7rem] truncate sm:inline">Hi, {id.first}</span>
@@ -120,7 +120,7 @@ const navLinks = [
 function AnnouncementBar() {
   return (
     <div className="bg-navy-950 text-center">
-      <p className="px-4 py-1 text-[10px] tracking-wide text-white/60 sm:text-[11px]">
+      <p className="px-4 py-1.5 text-[11px] tracking-wide text-white/70 sm:text-[12px]">
         {site.announcement}
       </p>
     </div>
@@ -153,60 +153,60 @@ function Navbar() {
           : "border-b border-border-subtle/60"
       }`}
     >
-      <div className="container-saakya flex h-[52px] items-center justify-between md:h-[56px]">
+      <div className="container-saakya flex h-[64px] items-center justify-between md:h-[76px]">
         <Link
           href="/"
           className="group flex min-w-0 items-center gap-2"
           onClick={() => setOpen(false)}
         >
           <div
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy-950"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-950 md:h-11 md:w-11"
             aria-hidden
           >
-            <span className="font-display text-[10px] font-semibold tracking-[0.04em] text-gold-500">
+            <span className="font-display text-[13px] font-semibold tracking-[0.04em] text-gold-500">
               SC
             </span>
           </div>
           <div className="min-w-0 leading-none">
-            <p className="truncate font-display text-[13px] font-medium tracking-tight text-navy-950">
+            <p className="truncate font-display text-[16px] font-semibold tracking-tight text-navy-950 md:text-[18px]">
               Saakya Consolidated LLC
             </p>
-            <p className="mt-0.5 hidden text-[9px] tracking-wide text-neutral-600 sm:block">
+            <p className="mt-1 hidden text-[11px] tracking-wide text-neutral-600 sm:block">
               {site.location}
             </p>
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-9 md:flex" aria-label="Primary">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-[13px] font-medium text-neutral-600 transition-colors duration-200 hover:text-navy-950"
+              className="text-[15px] font-medium text-neutral-600 transition-colors duration-200 hover:text-navy-950"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2.5">
           <AccountLink />
           <CartLink onClick={() => setOpen(false)} />
 
           <button
             type="button"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-navy-950 transition-colors hover:bg-neutral-100 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-navy-950 transition-colors hover:bg-neutral-100 md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
           >
             {open ? (
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M6 18L18 6M6 6l12 12" />
               </svg>
             ) : (
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M4 7h16M4 12h16M4 17h16" />
               </svg>
             )}
