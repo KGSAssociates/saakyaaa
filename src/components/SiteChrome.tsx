@@ -1,9 +1,62 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { site } from "@/lib/products";
 import { QuoteCTA } from "@/components/ui";
+import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
+
+/** Storefront chrome for every page except the admin portal, which brings its own layout. */
+export function ChromeShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return <>{children}</>;
+  return (
+    <>
+      <AnnouncementBar />
+      <Navbar />
+      <main>{children}</main>
+      <Footer />
+    </>
+  );
+}
+
+function CartLink({ onClick }: { onClick?: () => void }) {
+  const { count } = useCart();
+  return (
+    <Link
+      href="/cart"
+      onClick={onClick}
+      aria-label={`Cart, ${count} item${count === 1 ? "" : "s"}`}
+      className="relative inline-flex h-8 w-8 items-center justify-center rounded-md text-navy-950 transition-colors hover:bg-neutral-100"
+    >
+      <svg className="h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 4h2l2.2 10.2a1 1 0 001 .8h8.6a1 1 0 001-.76L19.5 8H6.1M9 19.5a.5.5 0 100 1 .5.5 0 000-1zm8 0a.5.5 0 100 1 .5.5 0 000-1z" />
+      </svg>
+      {count > 0 ? (
+        <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-500 px-1 text-[10px] font-bold leading-none text-navy-950">
+          {count > 99 ? "99+" : count}
+        </span>
+      ) : null}
+    </Link>
+  );
+}
+
+function AccountLink({ onClick }: { onClick?: () => void }) {
+  const { profile, firebaseUser, loading } = useAuth();
+  if (loading) return <span className="hidden h-8 w-14 md:inline-block" aria-hidden />;
+  const signedIn = Boolean(firebaseUser && profile);
+  return (
+    <Link
+      href={signedIn ? (profile?.role === "superadmin" ? "/admin" : "/account") : "/login"}
+      onClick={onClick}
+      className="hidden h-8 items-center rounded-md px-2.5 text-[13px] font-medium text-navy-950 transition-colors hover:bg-neutral-100 md:inline-flex"
+    >
+      {signedIn ? "Account" : "Sign in"}
+    </Link>
+  );
+}
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -11,7 +64,7 @@ const navLinks = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function AnnouncementBar() {
+function AnnouncementBar() {
   return (
     <div className="bg-navy-950 text-center">
       <p className="px-4 py-1 text-[10px] tracking-wide text-white/60 sm:text-[11px]">
@@ -21,7 +74,7 @@ export function AnnouncementBar() {
   );
 }
 
-export function Navbar() {
+function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -83,7 +136,9 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <AccountLink />
+          <CartLink onClick={() => setOpen(false)} />
           <QuoteCTA
             variant="navy"
             className="group hidden !h-8 !px-3 !text-[12px] md:inline-flex"
@@ -123,6 +178,7 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
+            <MobileAccountLink onClick={() => setOpen(false)} />
             <QuoteCTA
               className="group mt-1 mb-1 w-full justify-center"
               onClick={() => setOpen(false)}
@@ -132,6 +188,20 @@ export function Navbar() {
         </div>
       ) : null}
     </header>
+  );
+}
+
+function MobileAccountLink({ onClick }: { onClick: () => void }) {
+  const { profile, firebaseUser } = useAuth();
+  const signedIn = Boolean(firebaseUser && profile);
+  return (
+    <Link
+      href={signedIn ? (profile?.role === "superadmin" ? "/admin" : "/account") : "/login"}
+      onClick={onClick}
+      className="px-1 py-2 text-sm font-medium text-charcoal/90 transition-colors hover:text-navy-950"
+    >
+      {signedIn ? "Account" : "Sign in"}
+    </Link>
   );
 }
 

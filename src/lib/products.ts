@@ -7,7 +7,7 @@ export const site = {
   phoneHref: "tel:+18602694918",
   emailHref: "mailto:info@tiaproducts.com",
   tagline: "Everyday essentials for home, pantry and growing",
-  announcement: "Online ordering coming soon · Products currently available by inquiry",
+  announcement: "Order online · Wholesale and commercial inquiries welcome",
 } as const;
 
 export type Product = {

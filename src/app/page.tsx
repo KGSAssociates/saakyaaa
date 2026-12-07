@@ -1,9 +1,13 @@
 import { ProductGrid } from "@/components/Commerce";
 import { PromotionalBanner } from "@/components/PromotionalBanner";
 import { Container } from "@/components/ui";
-import { allCatalogProducts } from "@/lib/products";
+import { getStoreCatalog } from "@/lib/server/catalog";
 
-export default function Home() {
+export const revalidate = 30;
+
+export default async function Home() {
+  const catalog = await getStoreCatalog();
+  const allProducts = catalog.flatMap((c) => c.products);
   return (
     <div className="bg-ivory">
       <section className="pt-4 pb-2 md:pt-6 md:pb-3" aria-label="Featured promotion">
@@ -22,11 +26,11 @@ export default function Home() {
               Complete product range
             </h1>
             <p className="mt-1 text-[13px] leading-snug text-neutral-600 md:text-sm">
-              Everyday essentials for home, pantry and growing — available for wholesale and commercial inquiries.
+              Everyday essentials for home, pantry and growing — order online, or inquire for wholesale and commercial supply.
             </p>
           </div>
 
-          <ProductGrid products={allCatalogProducts} variant="compact" />
+          <ProductGrid products={allProducts} variant="compact" />
         </Container>
       </section>
     </div>

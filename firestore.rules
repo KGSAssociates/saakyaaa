@@ -1,0 +1,13 @@
+rules_version = '2';
+
+// All writes go through server API routes using the Admin SDK (which bypasses these rules).
+// Clients therefore get NO direct access to orders, payments, inventory, carts or user profiles.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public storefront data is served through the app; allow nothing directly so prices/stock
+    // can only be read through audited server code.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -6,17 +6,31 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "NODE_ENV=test node --import ./tests/register.mjs --conditions=react-server --test 'tests/unit/*.test.ts'",
+    "typecheck": "tsc --noEmit",
+    "seed:catalog": "node --env-file=.env.local --experimental-strip-types scripts/seed-catalog.ts",
+    "create:admin": "node --env-file=.env.local --experimental-strip-types scripts/create-super-admin.ts",
+    "test:integration": "firebase emulators:exec --only firestore,auth --project demo-saakya \"NODE_ENV=test FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 GCLOUD_PROJECT=demo-saakya STRIPE_WEBHOOK_SECRET=whsec_test_secret node --import ./tests/register.mjs --conditions=react-server --test --test-concurrency=1 'tests/integration/*.test.ts'\"",
+    "test:all": "npm test && npm run test:integration"
   },
   "dependencies": {
+    "@stripe/react-stripe-js": "^8.0.0",
+    "@stripe/stripe-js": "^10.5.0",
     "@types/nodemailer": "^7.0.5",
+    "cloudinary": "^2.11.0",
+    "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
     "next": "16.1.1",
     "nodemailer": "^7.0.12",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "sharp": "^0.34.5"
+    "server-only": "^0.0.1",
+    "sharp": "^0.34.5",
+    "stripe": "^23.2.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

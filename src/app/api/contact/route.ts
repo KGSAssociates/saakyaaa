@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import { rateLimit } from '@/lib/server/rate-limit';
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, 'contact', 5, 60_000);
+  if (limited) return limited;
   try {
     const { name, email, company, subject, message } = await request.json();
 

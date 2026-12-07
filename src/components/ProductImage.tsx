@@ -3,7 +3,6 @@ import Image from 'next/image';
 interface ProductImageProps {
   src?: string;
   alt: string;
-  fallback?: string;
   className?: string;
   width?: number;
   height?: number;
@@ -12,13 +11,10 @@ interface ProductImageProps {
 export default function ProductImage({ 
   src, 
   alt, 
-  fallback, 
   className = "w-full h-48 object-cover rounded-lg",
   width = 400,
   height = 300 
 }: ProductImageProps) {
-  // For now, we'll use a placeholder. You can add actual images to the public folder later
-  const placeholderSrc = src || fallback || `/api/placeholder/${width}x${height}?text=${encodeURIComponent(alt)}`;
   
   return (
     <div className="relative overflow-hidden">

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ProductGrid } from "@/components/Commerce";
 import { ButtonLink, Container, SectionHeader } from "@/components/ui";
-import { productCategories } from "@/lib/products";
+import { getStoreCatalog } from "@/lib/server/catalog";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -10,7 +10,10 @@ export const metadata: Metadata = {
     "Browse Saakya Consolidated LLC product categories: tissue & hygiene, wholesome foods, coconut range, Ceylon cinnamon, growing solutions, and Ceylon tea.",
 };
 
-export default function ProductsPage() {
+export const revalidate = 30;
+
+export default async function ProductsPage() {
+  const productCategories = await getStoreCatalog();
   return (
     <div className="bg-ivory">
       <section className="relative flex items-center overflow-hidden border-b border-border-subtle bg-navy-950 min-h-[440px] sm:min-h-[500px] md:min-h-0 md:aspect-[1916/821] w-full">
